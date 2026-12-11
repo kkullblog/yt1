@@ -2,125 +2,187 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>관악구 신주소 → 구주소 변환기</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kkull 관악구 행정동 주소 변환기</title>
 <style>
-  body {
-    font-family: 'Malgun Gothic', sans-serif;
-    background-color: #f4f6f9;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-    margin: 0;
-  }
-  .container {
-    background: #ffffff;
-    padding: 30px;
-    border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    width: 100%;
-    max-width: 480px;
-    box-sizing: border-box;
-  }
-  h2 {
-    margin-top: 0;
-    color: #222;
-    font-size: 20px;
-    text-align: center;
-  }
-  .search-btn {
-    width: 100%;
-    padding: 14px;
-    background-color: #2563eb;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-    margin-bottom: 20px;
-  }
-  .search-btn:hover {
-    background-color: #1d4ed8;
-  }
-  .result-box {
-    background-color: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    padding: 16px;
-    display: none;
-  }
-  .result-item {
-    margin-bottom: 12px;
-  }
-  .result-item:last-child {
-    margin-bottom: 0;
-  }
-  .label {
-    font-size: 12px;
-    color: #64748b;
-    font-weight: bold;
-    display: block;
-    margin-bottom: 4px;
-  }
-  .value {
-    font-size: 15px;
-    color: #0f172a;
-    font-weight: 600;
-    word-break: keep-all;
-  }
-  .highlight {
-    color: #2563eb;
-  }
+:root{--navy:#172b4d;--blue:#2864c5;--pale:#edf4ff;--line:#dce3ed;--muted:#68758a;--bg:#f4f6fa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,"Malgun Gothic",sans-serif;color:#1d2736}
+.wrap{max-width:900px;margin:28px auto;padding:0 16px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 28px rgba(20,40,70,.06);overflow:hidden}
+header{padding:25px 28px;background:linear-gradient(120deg,#172b4d,#2864c5);color:white}
+.brand{font-size:12px;letter-spacing:1.5px;opacity:.8;font-weight:bold}
+h1{font-size:25px;margin:8px 0 6px}
+header p{margin:0;color:#dce8ff;font-size:13px;line-height:1.6}
+main{padding:25px 28px}
+.searchline{display:flex;gap:9px}
+input[type=text]{width:100%;min-width:0;border:1px solid #cbd4e1;border-radius:9px;padding:14px 15px;font-size:16px;outline:none}
+input[type=text]:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2864c51a}
+button,.filelabel{border:0;border-radius:9px;padding:12px 16px;background:var(--blue);color:white;font-weight:bold;cursor:pointer;font-size:14px;white-space:nowrap}
+button.secondary,.filelabel{background:#edf1f7;color:#26364d;border:1px solid var(--line)}
+button.dark{background:var(--navy)}
+.note{font-size:12px;color:var(--muted);line-height:1.65;margin:10px 2px 0}
+.status{margin:15px 0 0;color:var(--muted);font-size:13px;min-height:18px}
+.result{display:none;margin-top:18px;border:1px solid #c9daf7;background:var(--pale);border-radius:12px;padding:18px}
+.result .tag{font-size:11px;color:#315c9b;font-weight:bold}
+.result h2{font-size:24px;color:#174d9d;margin:7px 0 12px}
+.result .source{font-size:13px;color:#52647c;line-height:1.7;word-break:break-all}
+.result-actions{display:flex;gap:8px;margin-top:13px}
+.result-actions button{flex:1}
+.section{margin-top:27px;padding-top:22px;border-top:1px solid var(--line)}
+.section h3{font-size:16px;margin:0 0 9px}
+.section p{font-size:13px;color:var(--muted);line-height:1.7;margin:0 0 12px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=file]{display:none}
+.count{font-size:12px;color:var(--muted);margin-left:auto}
+.donggrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}
+.dong{background:#f7f9fc;border:1px solid #e5eaf1;border-radius:7px;padding:8px;text-align:center;font-size:12px;color:#526078}
+details{margin-top:18px}
+summary{cursor:pointer;font-size:13px;font-weight:bold;color:#33445d}
+pre{white-space:pre-wrap;word-break:break-all;background:#f6f8fb;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:12px;line-height:1.6}
+footer{padding:15px 28px;background:#f8f9fb;border-top:1px solid var(--line);font-size:11px;color:#7a8494;line-height:1.6}
+@media(max-width:600px){.wrap{margin:10px auto;padding:0 9px}header,main{padding:20px 17px}h1{font-size:21px}.searchline{flex-direction:column}.searchline button{height:46px}.donggrid{grid-template-columns:repeat(3,1fr)}.count{width:100%;margin:4px 0 0}.result-actions{flex-direction:column}}
 </style>
 </head>
 <body>
-
-<div class="container">
-  <h2>신주소 → 구주소(법정동·행정동) 검색</h2>
-  <button class="search-btn" onclick="execDaumPostcode()">신주소(도로명주소) 검색하기</button>
-
-  <div class="result-box" id="resultBox">
-    <div class="result-item">
-      <span class="label">입력한 신주소 (도로명주소)</span>
-      <div class="value" id="roadAddr">-</div>
-    </div>
-    <div class="result-item">
-      <span class="label">구주소 (법정동 지번주소)</span>
-      <div class="value highlight" id="jibunAddr">-</div>
-    </div>
-    <div class="result-item">
-      <span class="label">관할 행정동 (청룡동, 조원동 등)</span>
-      <div class="value highlight" id="hname">-</div>
-    </div>
+<div class="wrap">
+<div class="panel">
+<header>
+ <div class="brand">KKULL · LOCAL ADDRESS TOOL</div>
+ <h1>관악구 행정동 주소 변환기</h1>
+ <p>법정동 지번 또는 도로명주소를 검색해 행정동을 확인하는 오프라인 도구</p>
+</header>
+<main>
+ <div class="searchline">
+  <input id="q" type="text" placeholder="주소 입력 예: 신림동 123-4 또는 남부순환로 000">
+  <button id="searchBtn">주소 검색</button>
+ </div>
+ <div class="note">검색은 현재 등록된 주소 데이터 안에서만 수행됩니다. 주소 데이터가 없거나 일치하지 않으면 임의로 행정동을 추정하지 않습니다.</div>
+ <div id="status" class="status" aria-live="polite">주소 데이터 0건 · 먼저 주소 매핑 CSV를 불러오세요.</div>
+ <div id="result" class="result">
+  <div class="tag">검색된 행정동</div>
+  <h2 id="admin"></h2>
+  <div class="source" id="matched"></div>
+  <div class="result-actions">
+   <button id="copyBtn" class="dark">행정동 주소 복사</button>
+   <button id="copyAdminBtn" class="secondary">행정동명만 복사</button>
   </div>
+ </div>
+
+ <div class="section">
+  <h3>① 주소 데이터 등록</h3>
+  <p>관악구청 안내도는 행정동의 위치와 경계를 보여주지만, 개별 지번과 행정동을 연결하는 전체 주소 목록은 포함하지 않습니다. 정확한 변환을 위해 주소별 매핑 CSV를 등록해야 합니다.</p>
+  <div class="tools">
+   <label class="filelabel" for="csvFile">CSV 불러오기</label>
+   <input id="csvFile" type="file" accept=".csv,text/csv">
+   <button id="templateBtn" class="secondary">CSV 양식 다운로드</button>
+   <button id="clearBtn" class="secondary">등록 데이터 삭제</button>
+   <span id="count" class="count">등록 0건</span>
+  </div>
+  <details>
+   <summary>CSV 작성 방법 보기</summary>
+   <p style="margin-top:10px">첫 번째 줄은 아래 열 이름을 사용합니다. 주소 한 건마다 한 줄을 작성하고, 행정동은 관악구의 공식 행정동 이름으로 입력하세요.</p>
+   <pre>검색주소,행정동
+신림동 123-4,미성동
+서울특별시 관악구 예시로 10,조원동</pre>
+   <p>위 두 주소는 입력 형식을 설명하기 위한 예시이며 실제 주소 대응을 확인한 데이터가 아닙니다. 실제 주소로 바꿔 등록해야 검색 결과로 사용됩니다. 법정동 지번은 지번 전체를 등록하는 방식이 가장 정확합니다. 지번 범위를 임의로 넓게 지정하지 마세요.</p>
+  </details>
+ </div>
+
+ <div class="section">
+  <h3>② 관악구 행정동 목록</h3>
+  <p>업로드한 관악구 종합안내도에 표시된 행정동 이름을 참고 목록으로 제공합니다. 목록 자체가 지번 변환 규칙을 뜻하지는 않습니다.</p>
+  <div class="donggrid" id="dongGrid"></div>
+ </div>
+</main>
+<footer>
+데이터 기준: 사용자가 제공한 「관악구 종합안내도」 1페이지의 행정동 표기 참고.<br>
+이 프로그램은 외부 API·서버에 연결하지 않습니다. CSV 데이터는 이 브라우저의 로컬 저장소에 보관됩니다. 다른 PC나 브라우저에서는 CSV를 다시 등록해야 합니다.
+</footer>
 </div>
-
-<!-- 카카오 우편번호 서비스 공식 스크립트 경로 -->
-<script src="https://kakaocdn.net"></script>
+</div>
 <script>
-  function execDaumPostcode() {
-    new kakao.Postcode({
-      oncomplete: function(data) {
-        // 1. 도로명 주소
-        var roadAddr = data.roadAddress;
-        
-        // 2. 지번 주소 (법정동 기준 구주소)
-        var jibunAddr = data.jibunAddress ? data.jibunAddress : data.autoJibunAddress;
-        
-        // 3. 행정동 이름 (예: 청룡동, 조원동, 미성동 등)
-        var hname = data.hname ? data.hname : '법정동과 동일 (별도 행정동 없음)';
-
-        // 화면에 출력
-        document.getElementById('roadAddr').innerText = roadAddr;
-        document.getElementById('jibunAddr').innerText = jibunAddr;
-        document.getElementById('hname').innerText = data.sigungu + ' ' + hname;
-        document.getElementById('resultBox').style.display = 'block';
-      }
-    }).open();
-  }
+"use strict";
+const DONGS = ["보라매동","은천동","성현동","청림동","중앙동","행운동","청룡동","낙성대동","인헌동","신림동","신사동","조원동","서원동","신원동","미성동","난곡동","난향동","삼성동","서림동","대학동","남현동"];
+const STORAGE_KEY = "kkull_gwanak_address_map_v1";
+let records = [];
+const $ = id => document.getElementById(id);
+function normalize(s){return String(s||"").trim().replace(/\s+/g,"").replace(/[，,]/g,"").replace(/서울특별시관악구/g,"").replace(/^서울관악구/,"").toLowerCase();}
+function safeText(s){return String(s||"");}
+function setStatus(s){$("status").textContent=s;}
+function updateCount(){$("count").textContent="등록 "+records.length.toLocaleString()+"건";}
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(records));}catch(e){setStatus("브라우저 저장 공간이 부족합니다. CSV 파일을 별도로 보관하세요.");}}
+function load(){
+ try{const x=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");if(Array.isArray(x))records=x;}catch(e){records=[];}
+ updateCount();
+ setStatus("주소 데이터 "+records.length.toLocaleString()+"건 등록됨");
+}
+function renderDongs(){$("dongGrid").innerHTML=DONGS.map(d=>'<div class="dong">'+d+'</div>').join("");}
+function parseCSV(text){
+ const rows=[];let row=[],field="",quoted=false;
+ for(let i=0;i<text.length;i++){
+  const c=text[i],n=text[i+1];
+  if(c==='"'&&quoted&&n==='"'){field+='"';i++;}
+  else if(c==='"'){quoted=!quoted;}
+  else if(c===','&&!quoted){row.push(field);field="";}
+  else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&n==='\n')i++;row.push(field);if(row.some(v=>v.trim()))rows.push(row);row=[];field="";}
+  else field+=c;
+ }
+ row.push(field);if(row.some(v=>v.trim()))rows.push(row);
+ if(!rows.length)return [];
+ const header=rows.shift().map(v=>v.replace(/^\uFEFF/,"").trim());
+ const ai=header.findIndex(v=>["행정동","행정동명","행정동주소"].includes(v));
+ const qi=header.findIndex(v=>["검색주소","주소","법정동지번","도로명주소"].includes(v));
+ if(ai<0||qi<0)throw new Error("CSV 열 이름은 '검색주소,행정동'이어야 합니다.");
+ return rows.map(r=>({address:(r[qi]||"").trim(),dong:(r[ai]||"").trim()}))
+ .filter(x=>x.address&&DONGS.includes(x.dong));
+}
+function search(){
+ const q=$("q").value.trim(),key=normalize(q);
+ $("result").style.display="none";
+ if(!q){setStatus("검색할 주소를 입력하세요.");return;}
+ if(!records.length){setStatus("등록된 주소 데이터가 없습니다. CSV를 먼저 불러오세요.");return;}
+ const found=records.filter(r=>normalize(r.address)===key);
+ if(!found.length){setStatus("일치하는 주소가 없습니다. 등록된 주소 데이터에서 찾지 못했습니다.");return;}
+ const unique=[...new Map(found.map(x=>[x.dong,x])).values()];
+ if(unique.length>1){setStatus("동일 주소에 행정동이 여러 개 등록되어 있습니다. CSV 데이터를 확인하세요.");return;}
+ const r=unique[0];
+ $("admin").textContent=r.dong;
+ $("matched").textContent="입력 주소: "+q+" · 등록 주소: "+r.address+" · 관악구 "+r.dong;
+ $("result").style.display="block";
+ setStatus("주소 매핑 데이터와 일치했습니다.");
+}
+$("searchBtn").addEventListener("click",search);
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter")search();});
+$("csvFile").addEventListener("change",async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  const text=await file.text();
+  const imported=parseCSV(text);
+  if(!imported.length)throw new Error("유효한 주소 행이 없습니다. 주소와 행정동 열 및 행정동 이름을 확인하세요.");
+  const map=new Map(records.map(r=>[normalize(r.address),r]));
+  imported.forEach(r=>map.set(normalize(r.address),r));
+  records=[...map.values()];save();updateCount();
+  setStatus(imported.length+"건을 불러왔습니다. 현재 총 "+records.length+"건 등록됨.");
+ }catch(err){setStatus("불러오기 실패: "+err.message);}
+ e.target.value="";
+});
+$("templateBtn").addEventListener("click",()=>{
+ const csv="\uFEFF검색주소,행정동\r\n";
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="관악구_주소매핑_양식.csv";a.click();URL.revokeObjectURL(a.href);
+});
+$("clearBtn").addEventListener("click",()=>{
+ if(!confirm("이 브라우저에 저장된 주소 매핑 데이터 "+records.length+"건을 삭제할까요?"))return;
+ records=[];save();updateCount();$("result").style.display="none";setStatus("등록 데이터가 삭제되었습니다.");
+});
+async function copy(text){
+ try{await navigator.clipboard.writeText(text);setStatus("복사했습니다.");}
+ catch(e){setStatus("복사 권한이 없습니다. 주소를 선택해 직접 복사하세요.");}
+}
+$("copyBtn").addEventListener("click",()=>copy("관악구 "+$("admin").textContent+" · "+$("matched").textContent));
+$("copyAdminBtn").addEventListener("click",()=>copy($("admin").textContent));
+renderDongs();load();
 </script>
-
 </body>
 </html>
