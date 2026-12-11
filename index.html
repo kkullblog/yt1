@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -22,6 +21,7 @@
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
     width: 100%;
     max-width: 480px;
+    box-sizing: border-box;
   }
   h2 {
     margin-top: 0;
@@ -97,21 +97,20 @@
   </div>
 </div>
 
-<!-- 카카오 우편번호 서비스 스크립트 -->
-<script src="https://daumcdn.net"></script>
+<!-- 카카오 우편번호 서비스 공식 스크립트 경로 -->
+<script src="https://kakaocdn.net"></script>
 <script>
   function execDaumPostcode() {
-    new daum.Postcode({
+    new kakao.Postcode({
       oncomplete: function(data) {
         // 1. 도로명 주소
         var roadAddr = data.roadAddress;
         
         // 2. 지번 주소 (법정동 기준 구주소)
-        // 사용자가 도로명 주소를 선택했을 때 지번 주소가 autoJibunAddress에 담기는 경우 처리
         var jibunAddr = data.jibunAddress ? data.jibunAddress : data.autoJibunAddress;
         
         // 3. 행정동 이름 (예: 청룡동, 조원동, 미성동 등)
-        var hname = data.hname ? data.hname : '정보 없음 (법정동과 동일하거나 미제공)';
+        var hname = data.hname ? data.hname : '법정동과 동일 (별도 행정동 없음)';
 
         // 화면에 출력
         document.getElementById('roadAddr').innerText = roadAddr;
