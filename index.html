@@ -1,133 +1,1218 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>관악구 행정동 주소 변환기</title>
-  <style>
-    .addr-converter-box {
-      max-width: 500px;
-      margin: 20px auto;
-      padding: 20px;
-      border: 1px solid #ddd;
-      border-radius: 10px;
-      font-family: 'Malgun Gothic', sans-serif;
-      background-color: #f9fafb;
-    }
-    .addr-converter-box h3 {
-      margin-top: 0;
-      color: #1f2937;
-      font-size: 18px;
-      text-align: center;
-    }
-    .search-btn {
-      width: 100%;
-      padding: 12px;
-      background-color: #2563eb;
-      color: white;
-      border: none;
-      border-radius: 6px;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-      margin-bottom: 15px;
-    }
-    .search-btn:hover {
-      background-color: #1d4ed8;
-    }
-    .result-group {
-      margin-bottom: 12px;
-    }
-    .result-group label {
-      display: block;
-      font-size: 13px;
-      font-weight: bold;
-      color: #4b5563;
-      margin-bottom: 4px;
-    }
-    .result-input {
-      width: 100%;
-      padding: 10px;
-      border: 1px solid #d1d5db;
-      border-radius: 6px;
-      background-color: #ffffff;
-      font-size: 14px;
-      box-sizing: border-box;
-      color: #111827;
-    }
-    .highlight-dong {
-      border: 2px solid #2563eb;
-      background-color: #eff6ff;
-      font-weight: bold;
-      color: #1e40af;
-    }
-    .notice-msg {
-      margin-top: 10px;
-      font-size: 13px;
-      color: #dc2626;
-      text-align: center;
-      font-weight: bold;
-    }
-  </style>
+<title>지역별 담당자 빠른 조회 시스템</title>
+    <!-- 깔끔한 한글 가독성을 위한 Pretendard / Noto Sans KR 폰트 로드 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* CSS 변수 및 기본 스타일 설정 */
+        :root {
+            --bg-main: #f3f5f8;
+            --bg-card: #ffffff;
+            --text-primary: #111827;
+            --text-secondary: #4b5563;
+            --text-muted: #9ca3af;
+            --border-color: #e5e7eb;
+            
+            /* 포인트 컬러 (신뢰감을 주는 블루 톤) */
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-light: #eff6ff;
+            
+            /* 카테고리별 뱃지 컬러 */
+            --apt-bg: #eef2ff;
+            --apt-text: #4338ca;
+            --apt-border: #c7d2fe;
+            
+            --house-bg: #ecfdf5;
+            --house-text: #047857;
+            --house-border: #a7f3d0;
+            
+            --general-bg: #fffbeb;
+            --general-text: #b45309;
+            --general-border: #fde68a;
+
+            /* 특이사항 알림 컬러 */
+            --note-bg: #fef2f2;
+            --note-text: #b91c1c;
+            --note-border: #fecaca;
+
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            padding-bottom: 60px;
+        }
+
+        /* 상단 헤더 및 검색 Hero 영역 */
+        .hero-header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            color: #ffffff;
+            padding: 36px 20px 48px;
+            text-align: center;
+            box-shadow: var(--shadow-md);
+        }
+
+        .hero-container {
+            max-width: 860px;
+            margin: 0 auto;
+        }
+
+        .hero-title {
+            font-size: 1.75rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .hero-subtitle {
+            font-size: 0.95rem;
+            color: #dbeafe;
+            margin-bottom: 24px;
+            font-weight: 400;
+        }
+
+        /* 검색창 컨테이너 */
+        .search-wrapper {
+            position: relative;
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        .search-input-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+            padding: 6px 14px 6px 20px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .search-input-box:focus-within {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.24), 0 0 0 3px rgba(147, 197, 253, 0.5);
+        }
+
+        .search-icon {
+            color: var(--text-muted);
+            flex-shrink: 0;
+            margin-right: 12px;
+        }
+
+        #searchInput {
+            width: 100%;
+            border: none;
+            outline: none;
+            font-size: 1.125rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            padding: 12px 0;
+            background: transparent;
+            font-family: inherit;
+        }
+
+        #searchInput::placeholder {
+            color: #9ca3af;
+            font-weight: 400;
+            font-size: 1rem;
+        }
+
+        .clear-btn {
+            background: #f3f4f6;
+            border: none;
+            color: var(--text-secondary);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-right: 8px;
+            transition: background 0.15s;
+            flex-shrink: 0;
+        }
+
+        .clear-btn:hover {
+            background: #e5e7eb;
+            color: var(--text-primary);
+        }
+
+        .clear-btn.visible {
+            display: flex;
+        }
+
+        .search-submit-btn {
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            border-radius: var(--radius-md);
+            padding: 12px 22px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.15s;
+            font-family: inherit;
+        }
+
+        .search-submit-btn:hover {
+            background: var(--primary-hover);
+        }
+
+        /* 빠른 검색 칩(태그) 영역 */
+        .quick-tags {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-top: 18px;
+        }
+
+        .quick-tags-label {
+            font-size: 0.82rem;
+            color: #bfdbfe;
+            font-weight: 500;
+            margin-right: 4px;
+        }
+
+        .quick-chip {
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-family: inherit;
+        }
+
+        .quick-chip:hover {
+            background: rgba(255, 255, 255, 0.28);
+            transform: translateY(-1px);
+        }
+
+        .quick-chip.active {
+            background: #ffffff;
+            color: var(--primary);
+            font-weight: 700;
+            border-color: #ffffff;
+        }
+
+        /* 메인 컨텐츠 영역 */
+        .main-container {
+            max-width: 960px;
+            margin: -22px auto 0;
+            padding: 0 16px;
+        }
+
+        /* 필터 탭 및 상태 바 */
+        .control-bar {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 14px 18px;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 24px;
+            border: 1px solid var(--border-color);
+        }
+
+        .filter-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tab-btn {
+            background: #f9fafb;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tab-btn:hover {
+            background: #f3f4f6;
+            color: var(--text-primary);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 2px 4px rgba(37, 99, 235, 0.25);
+        }
+
+        .tab-count {
+            font-size: 0.78rem;
+            padding: 1px 6px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.08);
+        }
+
+        .tab-btn.active .tab-count {
+            background: rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+        }
+
+        .view-toggle-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-summary {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .result-summary strong {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .table-toggle-btn {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 7px 13px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.15s;
+            font-family: inherit;
+        }
+
+        .table-toggle-btn:hover {
+            background: #f9fafb;
+            border-color: #d1d5db;
+        }
+
+        .table-toggle-btn.active {
+            background: #1f2937;
+            color: #ffffff;
+            border-color: #1f2937;
+        }
+
+        /* 검색 결과 카드 그리드 */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 16px;
+        }
+
+        .result-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+            border-color: #bfdbfe;
+        }
+
+        /* 상단 카테고리 좌측 컬러 라인 */
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+        }
+
+        .result-card.cat-apt::before { background-color: #4f46e5; }
+        .result-card.cat-house::before { background-color: #059669; }
+        .result-card.cat-general::before { background-color: #d97706; }
+
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .region-name {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+            line-height: 1.25;
+        }
+
+        .highlight {
+            background-color: #fef08a;
+            color: #854d0e;
+            padding: 0 2px;
+            border-radius: 3px;
+        }
+
+        .category-badge {
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .badge-apt {
+            background: var(--apt-bg);
+            color: var(--apt-text);
+            border: 1px solid var(--apt-border);
+        }
+
+        .badge-house {
+            background: var(--house-bg);
+            color: var(--house-text);
+            border: 1px solid var(--house-border);
+        }
+
+        .badge-general {
+            background: var(--general-bg);
+            color: var(--general-text);
+            border: 1px solid var(--general-border);
+        }
+
+        .manager-box {
+            background: #f8fafc;
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .manager-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .manager-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 2px;
+        }
+
+        .manager-name {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -0.02em;
+        }
+
+        .copy-btn {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: var(--text-secondary);
+            padding: 6px 10px;
+            border-radius: var(--radius-sm);
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-family: inherit;
+            flex-shrink: 0;
+        }
+
+        .copy-btn:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+            border-color: #93c5fd;
+        }
+
+        .note-box {
+            margin-top: 12px;
+            background: var(--note-bg);
+            border: 1px solid var(--note-border);
+            color: var(--note-text);
+            border-radius: var(--radius-sm);
+            padding: 9px 12px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+            line-height: 1.4;
+        }
+
+        .note-icon {
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        /* 검색 결과 없음 상태 */
+        .empty-state {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 56px 24px;
+            text-align: center;
+            border: 1px dashed #cbd5e1;
+            grid-column: 1 / -1;
+        }
+
+        .empty-icon {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+        }
+
+        .empty-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .empty-desc {
+            font-size: 0.92rem;
+            color: var(--text-secondary);
+            margin-bottom: 18px;
+        }
+
+        .reset-search-btn {
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        /* 전체 기준표 테이블 영역 */
+        .table-section {
+            margin-top: 32px;
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+        }
+
+        .table-header {
+            padding: 18px 22px;
+            background: #f8fafc;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .table-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.92rem;
+        }
+
+        th {
+            background: #f1f5f9;
+            color: var(--text-secondary);
+            font-weight: 700;
+            padding: 12px 18px;
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 13px 18px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: #f8fafc;
+        }
+
+        .td-manager {
+            font-weight: 700;
+            color: var(--primary);
+            white-space: nowrap;
+        }
+
+        .td-note {
+            color: var(--note-text);
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+
+        /* 복사 완료 토스트 메시지 */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: #1f2937;
+            color: #ffffff;
+            padding: 12px 22px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* 반응형 모바일 최적화 */
+        @media (max-width: 640px) {
+            .hero-header {
+                padding: 28px 16px 42px;
+            }
+            .hero-title {
+                font-size: 1.4rem;
+            }
+            .search-input-box {
+                padding: 4px 10px 4px 14px;
+            }
+            #searchInput {
+                font-size: 1rem;
+                padding: 10px 0;
+            }
+            #searchInput::placeholder {
+                font-size: 0.88rem;
+            }
+            .search-submit-btn {
+                padding: 10px 14px;
+                font-size: 0.9rem;
+            }
+            .control-bar {
+                padding: 12px;
+            }
+            .tab-btn {
+                padding: 7px 11px;
+                font-size: 0.84rem;
+            }
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 <body>
 
-<div class="addr-converter-box">
-  <h3>📍 관악구 행정동 주소 변환기</h3>
-  <button type="button" class="search-btn" onclick="execDaumPostcode()">주소 검색하기 (신주소 / 구주소)</button>
+    <!-- 상단 검색 Hero 섹션 -->
+    <header class="hero-header">
+        <div class="hero-container">
+            <h1 class="hero-title">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+                지역별 담당자 빠른 조회
+            </h1>
+            <p class="hero-subtitle">동 이름 또는 아파트명을 입력하면 주거 형태별 담당자와 특이사항이 즉시 표시됩니다.</p>
 
-  <div class="result-group">
-    <label>행정동 (관악구 21개 동 기준)</label>
-    <input type="text" id="hname" class="result-input highlight-dong" placeholder="검색 시 행정동이 표시됩니다" readonly>
-  </div>
+            <!-- 검색창 -->
+            <div class="search-wrapper">
+                <form id="searchForm" class="search-input-box" autocomplete="off">
+                    <svg class="search-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        placeholder="지역명 또는 아파트명 입력 (예: 대방, 노량진, 상도현대, 봉천)" 
+                        aria-label="지역명 또는 아파트명 검색"
+                        autofocus
+                    >
+                    <button type="button" id="clearBtn" class="clear-btn" title="검색어 지우기" aria-label="검색어 지우기">✕</button>
+                    <button type="submit" class="search-submit-btn">검색</button>
+                </form>
 
-  <div class="result-group">
-    <label>도로명주소 (신주소)</label>
-    <input type="text" id="roadAddress" class="result-input" placeholder="도로명주소" readonly>
-  </div>
+                <!-- 자주 찾는 지역 빠른 클릭 태그 -->
+                <div class="quick-tags" id="quickTags">
+                    <span class="quick-tags-label">빠른 검색:</span>
+                    <button type="button" class="quick-chip" data-query="대방">대방</button>
+                    <button type="button" class="quick-chip" data-query="노량진">노량진</button>
+                    <button type="button" class="quick-chip" data-query="상도">상도</button>
+                    <button type="button" class="quick-chip" data-query="상도현대">상도현대</button>
+                    <button type="button" class="quick-chip" data-query="상도삼호">상도삼호</button>
+                    <button type="button" class="quick-chip" data-query="봉천">봉천</button>
+                    <button type="button" class="quick-chip" data-query="사당">사당</button>
+                    <button type="button" class="quick-chip" data-query="보라매">보라매</button>
+                    <button type="button" class="quick-chip" data-query="흑석">흑석</button>
+                </div>
+            </div>
+        </div>
+    </header>
 
-  <div class="result-group">
-    <label>지번주소 (법정동 구주소)</label>
-    <input type="text" id="jibunAddress" class="result-input" placeholder="지번주소 (봉천동/신림동/남현동)" readonly>
-  </div>
+    <!-- 메인 컨텐츠 영역 -->
+    <main class="main-container">
+        <!-- 카테고리 필터 탭 및 결과 요약 바 -->
+        <section class="control-bar" aria-label="카테고리 필터">
+            <div class="filter-tabs" id="filterTabs">
+                <button type="button" class="tab-btn active" data-category="ALL">
+                    전체 <span class="tab-count" id="count-ALL">0</span>
+                </button>
+                <button type="button" class="tab-btn" data-category="아파트">
+                    아파트 <span class="tab-count" id="count-아파트">0</span>
+                </button>
+                <button type="button" class="tab-btn" data-category="주택">
+                    주택 <span class="tab-count" id="count-주택">0</span>
+                </button>
+                <button type="button" class="tab-btn" data-category="관악/기타">
+                    관악/기타 <span class="tab-count" id="count-관악/기타">0</span>
+                </button>
+            </div>
 
-  <div class="result-group">
-    <label>우편번호</label>
-    <input type="text" id="zonecode" class="result-input" placeholder="우편번호" readonly>
-  </div>
+            <div class="view-toggle-group">
+                <span class="result-summary" id="resultSummary">전체 <strong>0</strong>건</span>
+                <button type="button" id="scrollTableBtn" class="table-toggle-btn" title="하단 전체 배정표로 이동">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="3" y1="9" x2="21" y2="9"></line>
+                        <line x1="3" y1="15" x2="21" y2="15"></line>
+                        <line x1="9" y1="9" x2="9" y2="21"></line>
+                    </svg>
+                    전체 배정표 보기
+                </button>
+            </div>
+        </section>
 
-  <div id="gwanakNotice" class="notice-msg"></div>
-</div>
+        <!-- 실시간 검색 결과 카드 영역 -->
+        <section id="resultsGrid" class="results-grid" aria-live="polite"></section>
 
-<!-- 카카오 우편번호 서비스 스크립트 -->
-<script src="https://daumcdn.net"></script>
-<script>
-  function execDaumPostcode() {
-    new daum.Postcode({
-      oncomplete: function(data) {
-        // 1. 우편번호 및 도로명주소 입력
-        document.getElementById('zonecode').value = data.zonecode;
-        document.getElementById('roadAddress').value = data.roadAddress;
+        <!-- 하단 전체 데이터 기준표 (한눈에 보기) -->
+        <section class="table-section" id="fullTableSection">
+            <div class="table-header">
+                <h2 class="table-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                    </svg>
+                    전체 지역별 담당자 배정 기준표
+                </h2>
+                <span style="font-size: 0.84rem; color: var(--text-secondary);">행 클릭 시 해당 지역으로 바로 검색됩니다</span>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 120px;">구분</th>
+                            <th style="width: 240px;">담당 구역 / 단지</th>
+                            <th style="width: 150px;">담당자</th>
+                            <th>특이사항 및 추가 조건</th>
+                        </tr>
+                    </thead>
+                    <tbody id="summaryTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
 
-        // 2. 지번주소 처리 (자동 지번 주소가 비어있을 경우 예상 지번 주소 사용)
-        var jibunAddr = data.jibunAddress ? data.jibunAddress : data.autoJibunAddress;
-        document.getElementById('jibunAddress').value = jibunAddr;
+    <!-- 복사 알림 토스트 -->
+    <div id="toast" class="toast" role="status"></div>
 
-        // 3. 행정동 명칭 추출 (hname)
-        var adminDong = data.hname ? data.hname : "행정동 정보 없음 (" + data.bname + ")";
-        document.getElementById('hname').value = adminDong;
+    <script>
+        /**
+         * 지역별 및 주거 형태별 담당자 매핑 데이터베이스
+         * 각 항목은 개별 검색 및 필터링이 용이하도록 정규화되어 있습니다.
+         */
+        const managerDatabase = [
+            // 1. <아파트> 구역
+            { region: "대방", category: "아파트", manager: "최태호", note: "" },
+            { region: "신대방", category: "아파트", manager: "최태호", note: "" },
+            { region: "흑석", category: "아파트", manager: "최태호", note: "" },
+            { region: "사당", category: "아파트", manager: "최태호", note: "" },
+            { region: "상도", category: "아파트", manager: "임채준", note: "단, 상도현대·상도삼호는 최경규 담당" },
+            { region: "본동", category: "아파트", manager: "임채준", note: "" },
+            { region: "노량진", category: "아파트", manager: "임채준", note: "" },
+            { region: "보라매", category: "아파트", manager: "최경규", note: "상도현대, 상도삼호 포함 담당" },
+            { region: "상도현대", category: "아파트", manager: "최경규", note: "상도동 예외 단지 (최경규 전담)" },
+            { region: "상도삼호", category: "아파트", manager: "최경규", note: "상도동 예외 단지 (최경규 전담)" },
 
-        // 4. 관악구 여부 안내 메시지
-        var noticeEl = document.getElementById('gwanakNotice');
-        if (data.sigungu !== "관악구") {
-          noticeEl.textContent = "※ 선택하신 주소는 '" + data.sido + " " + data.sigungu + "' 지역입니다.";
-        } else {
-          noticeEl.textContent = "";
+            // 2. <주택> 구역
+            { region: "보라매", category: "주택", manager: "이소형", note: "" },
+            { region: "청림", category: "주택", manager: "조수원", note: "" },
+            { region: "행운", category: "주택", manager: "조수원", note: "" },
+            { region: "은천", category: "주택", manager: "박성철", note: "" },
+            { region: "노량진", category: "주택", manager: "조재형", note: "" },
+            { region: "흑석", category: "주택", manager: "송기형", note: "" },
+            { region: "본동", category: "주택", manager: "송기형", note: "" },
+            { region: "상도", category: "주택", manager: "송기형", note: "" },
+            { region: "동작", category: "주택", manager: "최경규, 오보영", note: "공동/복수 담당 구역" },
+            { region: "사당", category: "주택", manager: "최경규, 오보영", note: "공동/복수 담당 구역" },
+            { region: "대방", category: "주택", manager: "왕태성", note: "" },
+            { region: "신대방", category: "주택", manager: "왕태성", note: "" },
+
+            // 3. 일반/관악 구역
+            { region: "중앙", category: "관악/기타", manager: "정대호", note: "봉천 아파트 DPS이상 가능" },
+            { region: "성현", category: "관악/기타", manager: "정대호", note: "봉천 아파트 DPS이상 가능" },
+            { region: "청룡", category: "관악/기타", manager: "오보영", note: "봉천 아파트 전부 가능" },
+            { region: "봉천", category: "관악/기타", manager: "오보영", note: "봉천 아파트 전부 가능 (특수 매핑)" },
+            { region: "봉천", category: "관악/기타", manager: "정대호", note: "봉천 아파트 DPS이상 가능 (특수 매핑)" },
+            { region: "조원", category: "관악/기타", manager: "박천순", note: "" },
+            { region: "신원", category: "관악/기타", manager: "박천순", note: "" },
+            { region: "난곡", category: "관악/기타", manager: "박천순", note: "" },
+            { region: "난향", category: "관악/기타", manager: "박천순", note: "" },
+            { region: "신사", category: "관악/기타", manager: "박천순", note: "" },
+            { region: "서림", category: "관악/기타", manager: "박민수", note: "" },
+            { region: "삼성", category: "관악/기타", manager: "박민수", note: "" },
+            { region: "대학", category: "관악/기타", manager: "박민수", note: "" },
+            { region: "서원", category: "관악/기타", manager: "박민수", note: "" },
+            { region: "신림", category: "관악/기타", manager: "노태용", note: "" },
+            { region: "미성", category: "관악/기타", manager: "노왕석", note: "" },
+            { region: "낙성대", category: "관악/기타", manager: "임찬홍", note: "" },
+            { region: "인헌", category: "관악/기타", manager: "임찬홍", note: "" },
+            { region: "서울대", category: "관악/기타", manager: "임찬홍", note: "" },
+            { region: "남현", category: "관악/기타", manager: "민한기", note: "" }
+        ];
+
+        /**
+         * 하단 요약 테이블용 그룹화된 기준 데이터
+         */
+        const groupedSummaryData = [
+            { category: "아파트", regions: "대방, 신대방, 흑석, 사당", manager: "최태호", note: "-" },
+            { category: "아파트", regions: "상도, 본동, 노량진", manager: "임채준", note: "단, 상도현대·상도삼호는 최경규" },
+            { category: "아파트", regions: "보라매, 상도현대, 상도삼호", manager: "최경규", note: "+상도현대, 상도삼호 전담" },
+            { category: "주택", regions: "보라매", manager: "이소형", note: "-" },
+            { category: "주택", regions: "청림, 행운", manager: "조수원", note: "-" },
+            { category: "주택", regions: "은천", manager: "박성철", note: "-" },
+            { category: "주택", regions: "노량진", manager: "조재형", note: "-" },
+            { category: "주택", regions: "흑석, 본동, 상도", manager: "송기형", note: "-" },
+            { category: "주택", regions: "동작, 사당", manager: "최경규, 오보영", note: "복수 담당" },
+            { category: "주택", regions: "대방, 신대방", manager: "왕태성", note: "-" },
+            { category: "관악/기타", regions: "중앙, 성현", manager: "정대호", note: "+봉천 아파트 DPS이상 가능" },
+            { category: "관악/기타", regions: "청룡", manager: "오보영", note: "+봉천 아파트 전부 가능" },
+            { category: "관악/기타", regions: "봉천 (특수 매핑)", manager: "오보영 / 정대호", note: "오보영(전부 가능), 정대호(DPS이상 가능)" },
+            { category: "관악/기타", regions: "조원, 신원, 난곡, 난향, 신사", manager: "박천순", note: "-" },
+            { category: "관악/기타", regions: "서림, 삼성, 대학, 서원", manager: "박민수", note: "-" },
+            { category: "관악/기타", regions: "신림", manager: "노태용", note: "-" },
+            { category: "관악/기타", regions: "미성", manager: "노왕석", note: "-" },
+            { category: "관악/기타", regions: "낙성대, 인헌, 서울대", manager: "임찬홍", note: "-" },
+            { category: "관악/기타", regions: "남현", manager: "민한기", note: "-" }
+        ];
+
+        // 상태 관리 변수
+        let currentQuery = "";
+        let currentCategory = "ALL";
+
+        // DOM 요소 참조
+        const searchForm = document.getElementById("searchForm");
+        const searchInput = document.getElementById("searchInput");
+        const clearBtn = document.getElementById("clearBtn");
+        const quickTags = document.getElementById("quickTags");
+        const filterTabs = document.getElementById("filterTabs");
+        const resultsGrid = document.getElementById("resultsGrid");
+        const resultSummary = document.getElementById("resultSummary");
+        const summaryTableBody = document.getElementById("summaryTableBody");
+        const scrollTableBtn = document.getElementById("scrollTableBtn");
+        const fullTableSection = document.getElementById("fullTableSection");
+        const toastEl = document.getElementById("toast");
+
+        /**
+         * 카테고리별 스타일 클래스 반환 헬퍼
+         */
+        function getCategoryMeta(category) {
+            switch (category) {
+                case "아파트":
+                    return { cardClass: "cat-apt", badgeClass: "badge-apt" };
+                case "주택":
+                    return { cardClass: "cat-house", badgeClass: "badge-house" };
+                default:
+                    return { cardClass: "cat-general", badgeClass: "badge-general" };
+            }
         }
-      }
-    }).open();
-  }
-</script>
 
+        /**
+         * 검색어 정규화 (공백 제거 및 '동' 접미사 유연 처리)
+         * 예: '대방동' 검색 시 '대방'도 매칭되도록 처리 (단, '본동'은 자체 이름이 '본동'이므로 보존)
+         */
+        function normalizeSearchTerm(raw) {
+            const trimmed = raw.trim().replace(/\s+/g, "");
+            if (trimmed.length >= 3 && trimmed.endsWith("동") && trimmed !== "본동") {
+                return trimmed.slice(0, -1);
+            }
+            return trimmed;
+        }
+
+        /**
+         * 텍스트 내 검색어 하이라이트 처리
+         */
+        function highlightText(text, query) {
+            if (!query) return text;
+            const normQuery = normalizeSearchTerm(query);
+            if (!normQuery) return text;
+            const escaped = normQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const regex = new RegExp(`(${escaped})`, 'gi');
+            return text.replace(regex, '<span class="highlight">$1</span>');
+        }
+
+        /**
+         * 검색어 기반 매칭 데이터 필터링 (카테고리 탭 적용 전)
+         */
+        function getQueryMatchedItems(query) {
+            const rawTrimmed = query.trim();
+            if (!rawTrimmed) return managerDatabase;
+
+            const normQuery = normalizeSearchTerm(rawTrimmed).toLowerCase();
+            const rawLower = rawTrimmed.toLowerCase();
+
+            return managerDatabase.filter(item => {
+                const regionLower = item.region.toLowerCase();
+                const managerLower = item.manager.toLowerCase();
+                const noteLower = item.note.toLowerCase();
+                const categoryLower = item.category.toLowerCase();
+
+                return (
+                    regionLower.includes(normQuery) ||
+                    regionLower.includes(rawLower) ||
+                    managerLower.includes(rawLower) ||
+                    noteLower.includes(normQuery) ||
+                    noteLower.includes(rawLower) ||
+                    categoryLower.includes(rawLower)
+                );
+            });
+        }
+
+        /**
+         * 탭별 카운트 업데이트
+         */
+        function updateTabCounts(matchedByQuery) {
+            const counts = {
+                "ALL": matchedByQuery.length,
+                "아파트": 0,
+                "주택": 0,
+                "관악/기타": 0
+            };
+
+            matchedByQuery.forEach(item => {
+                if (counts[item.category] !== undefined) {
+                    counts[item.category]++;
+                }
+            });
+
+            Object.keys(counts).forEach(cat => {
+                const badge = document.getElementById(`count-${cat}`);
+                if (badge) badge.textContent = counts[cat];
+            });
+        }
+
+        /**
+         * 빠른 검색 칩 활성 상태 동기화
+         */
+        function updateQuickChips() {
+            const chips = quickTags.querySelectorAll(".quick-chip");
+            const norm = normalizeSearchTerm(currentQuery);
+            chips.forEach(chip => {
+                if (chip.dataset.query === norm) {
+                    chip.classList.add("active");
+                } else {
+                    chip.classList.remove("active");
+                }
+            });
+        }
+
+        /**
+         * 검색 결과 카드 렌더링
+         */
+        function renderResults() {
+            const matchedByQuery = getQueryMatchedItems(currentQuery);
+            updateTabCounts(matchedByQuery);
+            updateQuickChips();
+
+            // 선택된 카테고리 탭 필터링
+            const finalResults = currentCategory === "ALL"
+                ? matchedByQuery
+                : matchedByQuery.filter(item => item.category === currentCategory);
+
+            // 요약 문구 업데이트
+            if (currentQuery.trim()) {
+                resultSummary.innerHTML = `'<strong>${escapeHtml(currentQuery.trim())}</strong>' 검색 결과 <strong>${finalResults.length}</strong>건`;
+            } else {
+                resultSummary.innerHTML = `${currentCategory === "ALL" ? "전체" : currentCategory} 목록 <strong>${finalResults.length}</strong>건`;
+            }
+
+            // 결과 없음 처리
+            if (finalResults.length === 0) {
+                resultsGrid.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">🔍</div>
+                        <div class="empty-title">'${escapeHtml(currentQuery)}'에 대한 검색 결과가 없습니다</div>
+                        <p class="empty-desc">동 이름(예: 대방, 노량진, 상도, 봉천)이나 단지명(상도현대, 상도삼호), 또는 담당자 이름으로 다시 검색해보세요.</p>
+                        <button type="button" class="reset-search-btn" onclick="resetFilters()">전체 목록 보기</button>
+                    </div>
+                `;
+                return;
+            }
+
+            // 카드 HTML 생성
+            resultsGrid.innerHTML = finalResults.map(item => {
+                const meta = getCategoryMeta(item.category);
+                const highlightedRegion = highlightText(item.region, currentQuery);
+                const highlightedManager = highlightText(item.manager, currentQuery);
+                const highlightedNote = item.note ? highlightText(item.note, currentQuery) : "";
+                const copyText = `[${item.category}] ${item.region} 담당자: ${item.manager}${item.note ? ` (${item.note})` : ''}`;
+
+                return `
+                    <article class="result-card ${meta.cardClass}">
+                        <div>
+                            <div class="card-header">
+                                <h3 class="region-name">${highlightedRegion}</h3>
+                                <span class="category-badge ${meta.badgeClass}">${item.category}</span>
+                            </div>
+
+                            <div class="manager-box">
+                                <div class="manager-info">
+                                    <span class="manager-label">담당자</span>
+                                    <span class="manager-name">${highlightedManager}</span>
+                                </div>
+                                <button type="button" class="copy-btn" onclick="copyManagerInfo('${escapeAttr(copyText)}')" title="담당자 정보 복사">
+                                    복사
+                                </button>
+                            </div>
+                        </div>
+
+                        ${item.note ? `
+                            <div class="note-box">
+                                <span class="note-icon">⚠️</span>
+                                <span>${highlightedNote}</span>
+                            </div>
+                        ` : ''}
+                    </article>
+                `;
+            }).join("");
+        }
+
+        /**
+         * 하단 전체 기준표 렌더링
+         */
+        function renderSummaryTable() {
+            summaryTableBody.innerHTML = groupedSummaryData.map(row => {
+                const meta = getCategoryMeta(row.category);
+                const firstKeyword = row.regions.split(',')[0].replace('(특수 매핑)', '').trim();
+                return `
+                    <tr style="cursor: pointer;" onclick="applyQuickSearch('${escapeAttr(firstKeyword)}')" title="클릭 시 '${firstKeyword}' 검색">
+                        <td><span class="category-badge ${meta.badgeClass}">${row.category}</span></td>
+                        <td style="font-weight: 600; color: var(--text-primary);">${row.regions}</td>
+                        <td class="td-manager">${row.manager}</td>
+                        <td class="td-note">${row.note}</td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        /**
+         * 빠른 검색 적용 함수
+         */
+        function applyQuickSearch(keyword) {
+            currentQuery = keyword;
+            searchInput.value = keyword;
+            clearBtn.classList.toggle("visible", keyword.length > 0);
+            currentCategory = "ALL";
+            syncCategoryTabUI();
+            renderResults();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        /**
+         * 필터 초기화 함수
+         */
+        function resetFilters() {
+            currentQuery = "";
+            currentCategory = "ALL";
+            searchInput.value = "";
+            clearBtn.classList.remove("visible");
+            syncCategoryTabUI();
+            renderResults();
+            searchInput.focus();
+        }
+
+        /**
+         * 카테고리 탭 UI 동기화
+         */
+        function syncCategoryTabUI() {
+            filterTabs.querySelectorAll(".tab-btn").forEach(btn => {
+                btn.classList.toggle("active", btn.dataset.category === currentCategory);
+            });
+        }
+
+        /**
+         * 클립보드 복사 및 토스트 알림 (iFrame 환경 호환 execCommand 폴백 포함)
+         */
+        function copyManagerInfo(text) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-9999px";
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand("copy");
+                showToast(`복사됨: ${text}`);
+            } catch (err) {
+                showToast("복사에 실패했습니다.");
+            }
+            document.body.removeChild(textArea);
+        }
+
+        let toastTimer = null;
+        function showToast(message) {
+            toastEl.textContent = message;
+            toastEl.classList.add("show");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastEl.classList.remove("show");
+            }, 2200);
+        }
+
+        /**
+         * XSS 방지용 이스케이프 유틸리티
+         */
+        function escapeHtml(str) {
+            return str.replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        function escapeAttr(str) {
+            return str.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        }
+
+        // 이벤트 리스너 등록
+        searchInput.addEventListener("input", (e) => {
+            currentQuery = e.target.value;
+            clearBtn.classList.toggle("visible", currentQuery.length > 0);
+            renderResults();
+        });
+
+        searchForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            currentQuery = searchInput.value;
+            renderResults();
+            searchInput.blur(); // 모바일에서 엔터 시 키보드 닫힘 유도
+        });
+
+        clearBtn.addEventListener("click", () => {
+            currentQuery = "";
+            searchInput.value = "";
+            clearBtn.classList.remove("visible");
+            renderResults();
+            searchInput.focus();
+        });
+
+        quickTags.addEventListener("click", (e) => {
+            const chip = e.target.closest(".quick-chip");
+            if (!chip) return;
+            const keyword = chip.dataset.query;
+            if (normalizeSearchTerm(currentQuery) === keyword) {
+                // 이미 선택된 칩 다시 클릭 시 해제
+                resetFilters();
+            } else {
+                currentQuery = keyword;
+                searchInput.value = keyword;
+                clearBtn.classList.add("visible");
+                currentCategory = "ALL";
+                syncCategoryTabUI();
+                renderResults();
+            }
+        });
+
+        filterTabs.addEventListener("click", (e) => {
+            const btn = e.target.closest(".tab-btn");
+            if (!btn) return;
+            currentCategory = btn.dataset.category;
+            syncCategoryTabUI();
+            renderResults();
+        });
+
+        scrollTableBtn.addEventListener("click", () => {
+            fullTableSection.scrollIntoView({ behavior: "smooth" });
+        });
+
+        // 초기 렌더링 실행
+        window.addEventListener("DOMContentLoaded", () => {
+            renderSummaryTable();
+            renderResults();
+        });
+    </script>
 </body>
 </html>
