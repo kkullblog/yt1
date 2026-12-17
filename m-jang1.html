@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Swing Mobile 작업자간 장비이관 가이드</title>
+  <style>
+    :root {
+      --sk-red: #e52528;
+      --sk-orange: #f26522;
+      --bg-gray: #f4f6f9;
+      --border-color: #e0e4eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+    body { background-color: var(--bg-gray); color: #222; padding: 16px 12px; line-height: 1.5; }
+    .wrap { max-width: 440px; margin: 0 auto; }
+    
+    /* 헤더 카드 */
+    .doc-header {
+      background: linear-gradient(135deg, var(--sk-red), var(--sk-orange));
+      color: #fff;
+      padding: 20px 18px;
+      border-radius: 18px;
+      margin-bottom: 20px;
+      box-shadow: 0 6px 16px rgba(229, 37, 40, 0.25);
+    }
+    .doc-header .badge { display: inline-block; background: rgba(255,255,255,0.25); font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 20px; margin-bottom: 8px; }
+    .doc-header h1 { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+    .doc-header p { font-size: 13px; opacity: 0.92; }
+
+    /* 단계별 카드 */
+    .step-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+    .step-header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .step-no {
+      background: var(--sk-red);
+      color: #fff;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .step-title { font-size: 16px; font-weight: 700; color: #111; }
+    .step-desc { font-size: 13.5px; color: #555; margin-bottom: 14px; background: #fafbfc; padding: 10px 12px; border-radius: 10px; border-left: 3px solid var(--sk-red); }
+    .step-desc strong { color: var(--sk-red); }
+
+    /* 모바일 UI 화면 목업 그래픽 */
+    .phone-mockup {
+      background: #ffffff;
+      border: 2px solid #2b2f3a;
+      border-radius: 24px;
+      padding: 12px 10px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      position: relative;
+    }
+    .phone-speaker { width: 40px; height: 4px; background: #bbb; border-radius: 4px; margin: 0 auto 10px auto; }
+    .app-screen { background: #f8f9fa; border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; font-size: 12px; }
+    
+    .app-header { background: #ea5428; color: #fff; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 11px; }
+    .app-sub-tabs { display: flex; background: #e04b22; color: #fff; font-size: 11px; text-align: center; }
+    .app-sub-tabs div { flex: 1; padding: 6px 2px; }
+    .app-sub-tabs .active { background: #c63914; font-weight: bold; }
+
+    /* 메뉴 목록 스타일 */
+    .menu-list { background: #fff; padding: 6px 0; }
+    .menu-item { padding: 9px 12px; border-bottom: 1px solid #f0f0f0; color: #444; font-size: 12px; display: flex; align-items: center; justify-content: space-between; }
+    .menu-item.highlight-box {
+      border: 2px solid var(--sk-red);
+      background-color: #fff5f5;
+      font-weight: bold;
+      color: var(--sk-red);
+      border-radius: 6px;
+      margin: 2px 6px;
+      position: relative;
+    }
+    .tag-callout {
+      background: var(--sk-red);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* 폼 UI 스타일 */
+    .form-box { padding: 10px 8px; background: #fff; }
+    .form-row { display: flex; align-items: center; margin-bottom: 8px; font-size: 11.5px; }
+    .form-label { width: 85px; color: #555; font-weight: 600; }
+    .form-input { flex: 1; border: 1px solid #ccc; border-radius: 4px; padding: 5px 8px; background: #fff; color: #333; font-size: 11.5px; }
+    .form-row.highlight-box {
+      border: 2px solid var(--sk-red);
+      background-color: #fff5f5;
+      padding: 4px;
+      border-radius: 6px;
+    }
+    .btn-search {
+      background: var(--sk-orange);
+      color: #fff;
+      font-weight: bold;
+      text-align: center;
+      padding: 10px;
+      border-radius: 6px;
+      margin: 8px 0 4px 0;
+      border: 2px solid var(--sk-red);
+      box-shadow: 0 2px 6px rgba(242,101,34,0.3);
+    }
+
+    /* 장비 리스트 아이템 */
+    .device-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      font-size: 11.5px;
+    }
+    .device-item.selected {
+      border: 1.5px solid var(--sk-red);
+      background: #fffafa;
+    }
+    .btn-submit {
+      background: #1a73e8;
+      color: #fff;
+      font-weight: bold;
+      text-align: center;
+      padding: 9px;
+      border-radius: 6px;
+      margin-top: 6px;
+    }
+
+    /* 하단 안내 */
+    .footer-tip {
+      background: #e8f0fe;
+      border: 1px solid #c2e7ff;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: #185abc;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    
+    <!-- 타이틀 -->
+    <div class="doc-header">
+      <span class="badge">현장용 매뉴얼</span>
+      <h1>작업자간 장비이관 가이드</h1>
+      <p>Swing Mobile 1~4단계 시각화 절차</p>
+    </div>
+
+    <!-- 1단계 -->
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-no">1</div>
+        <div class="step-title">작업자간 장비이관 메뉴 호출</div>
+      </div>
+      <div class="step-desc">
+        Swing Mobile 메뉴에서 <strong>작업자간 장비이관</strong>을 터치하여 화면을 엽니다.
+      </div>
+      <div class="phone-mockup">
+        <div class="phone-speaker"></div>
+        <div class="app-screen">
+          <div class="app-header">
+            <span>소속 : 강북Home고객센터</span>
+            <span>ID : 900</span>
+          </div>
+          <div class="app-sub-tabs">
+            <div class="active">즐겨찾기</div>
+            <div>업무 메뉴</div>
+            <div>메뉴검색</div>
+          </div>
+          <div class="menu-list">
+            <div class="menu-item">작업목록</div>
+            <div class="menu-item highlight-box">
+              <span>작업자간 장비이관</span>
+              <span class="tag-callout">1 터치</span>
+            </div>
+            <div class="menu-item">MQMS조회</div>
+            <div class="menu-item">소지장비조회</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2단계 & 3단계 -->
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-no">2</div>
+        <div class="step-title">조회구분 설정 및 장비 조회</div>
+      </div>
+      <div class="step-desc">
+        조회구분을 <strong>소지단말</strong>로 변경한 뒤, 주황색 <strong>[조회]</strong> 버튼을 터치합니다.
+      </div>
+      <div class="phone-mockup">
+        <div class="phone-speaker"></div>
+        <div class="app-screen">
+          <div class="app-header">
+            <span>작업자간 장비이관</span>
+            <span>[1] [+] [X]</span>
+          </div>
+          <div class="form-box">
+            <div class="form-row highlight-box">
+              <span class="form-label">조회구분</span>
+              <div class="form-input" style="font-weight:bold; color:#e52528;">소지단말 ▼</div>
+              <span class="tag-callout" style="margin-left:4px;">2 선택</span>
+            </div>
+            <div class="form-row">
+              <span class="form-label">단말소속처</span>
+              <div class="form-input">강북Home고객센터 [...]</div>
+            </div>
+            <div class="btn-search">
+              3 조회 터치
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4단계 -->
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-no">3</div>
+        <div class="step-title">단말 선택 및 인수자 이관등록</div>
+      </div>
+      <div class="step-desc">
+        조회된 단말 목록에서 이관할 장비를 선택하고, <strong>인수 작업자</strong>를 지정한 뒤 이관을 완료합니다.
+      </div>
+      <div class="phone-mockup">
+        <div class="phone-speaker"></div>
+        <div class="app-screen">
+          <div class="app-header">
+            <span>소지장비 목록 (선택)</span>
+          </div>
+          <div class="form-box">
+            <div class="device-item selected">
+              <input type="checkbox" checked>
+              <span>[STB] UHD4 (S/N: M22019...)</span>
+            </div>
+            <div class="device-item">
+              <input type="checkbox">
+              <span>[AP] Giga WiFi (MAC: 4A:21...)</span>
+            </div>
+            <div class="form-row" style="margin-top:8px;">
+              <span class="form-label">인수작업자</span>
+              <div class="form-input" style="background:#eef4ff;">홍길동 (사번검색) 🔍</div>
+            </div>
+            <div class="btn-submit">
+              4 이관등록 완료
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 하단 팁 -->
+    <div class="footer-tip">
+      💡 <strong>필수 확인</strong>: 이관 등록 후 인수 대상 작업자가 모바일에서 '수락(인수 처리)'을 완료해야 소지 단말 수량에서 완전히 차감됩니다.
+    </div>
+
+  </div>
+</body>
+</html>
